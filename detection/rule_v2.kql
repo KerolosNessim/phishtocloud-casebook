@@ -1,0 +1,22 @@
+// Detection v2: 3+ MFA denials followed by success, same user and address
+// LAB DATA ONLY: synthetic events generated for this casebook
+let SignIn = datatable(TimeGenerated:datetime, User:string, IPAddress:string, Location:string, ResultType:string, ResultDescription:string)
+[
+datetime(2026-11-10T07:55:00Z), "nadia.k@lab.example.com", "10.10.5.21", "Cairo office", "0", "Success (MFA satisfied)",
+datetime(2026-11-10T08:11:05Z), "nadia.k@lab.example.com", "203.0.113.60", "Unfamiliar location", "500121", "MFA request denied by user",
+datetime(2026-11-10T08:11:50Z), "nadia.k@lab.example.com", "203.0.113.60", "Unfamiliar location", "500121", "MFA request denied by user",
+datetime(2026-11-10T08:12:30Z), "nadia.k@lab.example.com", "203.0.113.60", "Unfamiliar location", "500121", "MFA request denied by user",
+datetime(2026-11-10T08:13:10Z), "nadia.k@lab.example.com", "203.0.113.60", "Unfamiliar location", "500121", "MFA request denied by user",
+datetime(2026-11-10T08:14:02Z), "nadia.k@lab.example.com", "203.0.113.60", "Unfamiliar location", "0", "Success (MFA satisfied)",
+datetime(2026-11-10T09:20:01Z), "hany.m@lab.example.com", "198.51.100.40", "Corporate VPN egress", "50126", "Invalid password",
+datetime(2026-11-10T09:20:20Z), "hany.m@lab.example.com", "198.51.100.40", "Corporate VPN egress", "50126", "Invalid password",
+datetime(2026-11-10T09:20:41Z), "hany.m@lab.example.com", "198.51.100.40", "Corporate VPN egress", "50126", "Invalid password",
+datetime(2026-11-10T09:21:10Z), "hany.m@lab.example.com", "198.51.100.40", "Corporate VPN egress", "0", "Success (MFA satisfied)",
+datetime(2026-11-10T09:30:00Z), "omar.s@lab.example.com", "198.51.100.40", "Corporate VPN egress", "0", "Success (MFA satisfied)"
+];
+SignIn
+| summarize Failures=countif(ResultType != "0"), MfaDenied=countif(ResultType=="500121"), FirstFailure=minif(TimeGenerated, ResultType != "0"), LastFailure=maxif(TimeGenerated, ResultType != "0"), SuccessTime=maxif(TimeGenerated, ResultType=="0") by User, IPAddress, bin(TimeGenerated, 30m)
+| where SuccessTime > LastFailure and SuccessTime - FirstFailure <= 20m
+| where MfaDenied >= 3
+| project User, IPAddress, Failures, MfaDenied, FirstFailure, SuccessTime
+| order by FirstFailure asc

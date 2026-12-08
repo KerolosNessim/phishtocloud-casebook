@@ -1,0 +1,11 @@
+// Stage 1: which messages fail sender authentication, and what did they carry
+// LAB DATA ONLY: synthetic events generated for this casebook
+let Email = datatable(TimeGenerated:datetime, MessageId:string, Sender:string, Recipient:string, Subject:string, SPF:string, DKIM:string, DMARC:string, Url:string, Attachment:string, Delivery:string)
+[
+datetime(2026-11-10T07:40:10Z), "M-1001", "news@updates.example.org", "omar.s@lab.example.com", "Monthly product newsletter", "pass", "pass", "pass", "https://updates.example.org/nov", "", "Delivered",
+datetime(2026-11-10T08:02:14Z), "M-1002", "billing@examp1e-invoices.example", "nadia.k@lab.example.com", "Overdue invoice 4471 - action today", "fail", "none", "fail", "https://portal-login.example.net/verify", "invoice_4471.zip", "Delivered"
+];
+Email
+| extend AuthFail = (SPF == "fail" or DMARC == "fail")
+| project TimeGenerated, MessageId, Sender, Recipient, SPF, DKIM, DMARC, AuthFail, Url, Attachment
+| order by TimeGenerated asc

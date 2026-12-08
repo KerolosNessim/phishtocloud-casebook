@@ -1,0 +1,42 @@
+// Correlation: every event that carries the suspicious address or domain
+// LAB DATA ONLY: synthetic events generated for this casebook
+let Network = datatable(TimeGenerated:datetime, Computer:string, Image:string, DestinationIp:string, DestinationHost:string, ProcessId:string)
+[
+datetime(2026-11-10T08:06:09Z), "LAB-WS07", "powershell.exe", "203.0.113.60", "portal-login.example.net", "5332",
+datetime(2026-11-10T09:00:04Z), "LAB-WS07", "powershell.exe", "10.10.1.20", "inventory.lab.example.com", "6100"
+];
+let SignIn = datatable(TimeGenerated:datetime, User:string, IPAddress:string, Location:string, ResultType:string, ResultDescription:string)
+[
+datetime(2026-11-10T07:55:00Z), "nadia.k@lab.example.com", "10.10.5.21", "Cairo office", "0", "Success (MFA satisfied)",
+datetime(2026-11-10T08:11:05Z), "nadia.k@lab.example.com", "203.0.113.60", "Unfamiliar location", "500121", "MFA request denied by user",
+datetime(2026-11-10T08:11:50Z), "nadia.k@lab.example.com", "203.0.113.60", "Unfamiliar location", "500121", "MFA request denied by user",
+datetime(2026-11-10T08:12:30Z), "nadia.k@lab.example.com", "203.0.113.60", "Unfamiliar location", "500121", "MFA request denied by user",
+datetime(2026-11-10T08:13:10Z), "nadia.k@lab.example.com", "203.0.113.60", "Unfamiliar location", "500121", "MFA request denied by user",
+datetime(2026-11-10T08:14:02Z), "nadia.k@lab.example.com", "203.0.113.60", "Unfamiliar location", "0", "Success (MFA satisfied)",
+datetime(2026-11-10T09:20:01Z), "hany.m@lab.example.com", "198.51.100.40", "Corporate VPN egress", "50126", "Invalid password",
+datetime(2026-11-10T09:20:20Z), "hany.m@lab.example.com", "198.51.100.40", "Corporate VPN egress", "50126", "Invalid password",
+datetime(2026-11-10T09:20:41Z), "hany.m@lab.example.com", "198.51.100.40", "Corporate VPN egress", "50126", "Invalid password",
+datetime(2026-11-10T09:21:10Z), "hany.m@lab.example.com", "198.51.100.40", "Corporate VPN egress", "0", "Success (MFA satisfied)",
+datetime(2026-11-10T09:30:00Z), "omar.s@lab.example.com", "198.51.100.40", "Corporate VPN egress", "0", "Success (MFA satisfied)"
+];
+let CloudAudit = datatable(TimeGenerated:datetime, User:string, IPAddress:string, Operation:string, Target:string, Detail:string)
+[
+datetime(2026-11-10T08:17:30Z), "nadia.k@lab.example.com", "203.0.113.60", "New-InboxRule", "Mailbox nadia.k", "Forward to collector@mail.example.net and delete original",
+datetime(2026-11-10T08:22:00Z), "nadia.k@lab.example.com", "203.0.113.60", "FileDownloaded", "Finance/lab-report-01.xlsx", "SharePoint",
+datetime(2026-11-10T08:22:20Z), "nadia.k@lab.example.com", "203.0.113.60", "FileDownloaded", "Finance/lab-report-02.xlsx", "SharePoint",
+datetime(2026-11-10T08:22:40Z), "nadia.k@lab.example.com", "203.0.113.60", "FileDownloaded", "Finance/lab-report-03.xlsx", "SharePoint",
+datetime(2026-11-10T08:23:00Z), "nadia.k@lab.example.com", "203.0.113.60", "FileDownloaded", "Finance/lab-report-04.xlsx", "SharePoint",
+datetime(2026-11-10T08:23:20Z), "nadia.k@lab.example.com", "203.0.113.60", "FileDownloaded", "Finance/lab-report-05.xlsx", "SharePoint",
+datetime(2026-11-10T08:23:40Z), "nadia.k@lab.example.com", "203.0.113.60", "FileDownloaded", "Finance/lab-report-06.xlsx", "SharePoint",
+datetime(2026-11-10T08:24:00Z), "nadia.k@lab.example.com", "203.0.113.60", "FileDownloaded", "Finance/lab-report-07.xlsx", "SharePoint",
+datetime(2026-11-10T08:24:20Z), "nadia.k@lab.example.com", "203.0.113.60", "FileDownloaded", "Finance/lab-report-08.xlsx", "SharePoint",
+datetime(2026-11-10T08:24:40Z), "nadia.k@lab.example.com", "203.0.113.60", "FileDownloaded", "Finance/lab-report-09.xlsx", "SharePoint",
+datetime(2026-11-10T08:25:00Z), "nadia.k@lab.example.com", "203.0.113.60", "FileDownloaded", "Finance/lab-report-10.xlsx", "SharePoint",
+datetime(2026-11-10T08:25:20Z), "nadia.k@lab.example.com", "203.0.113.60", "FileDownloaded", "Finance/lab-report-11.xlsx", "SharePoint",
+datetime(2026-11-10T08:25:40Z), "nadia.k@lab.example.com", "203.0.113.60", "FileDownloaded", "Finance/lab-report-12.xlsx", "SharePoint",
+datetime(2026-11-10T10:00:00Z), "it.admin@lab.example.com", "10.10.1.5", "Add member to role", "helpdesk.tech@lab.example.com", "Helpdesk Administrator; change CHG-LAB-0042"
+];
+union (Network | where DestinationIp == "203.0.113.60" | project TimeGenerated, Source="Sysmon network", Entity=Computer, Event=strcat(Image," -> ",DestinationHost)),
+(SignIn | where IPAddress == "203.0.113.60" | project TimeGenerated, Source="Sign-in", Entity=User, Event=ResultDescription),
+(CloudAudit | where IPAddress == "203.0.113.60" | project TimeGenerated, Source="Cloud audit", Entity=User, Event=Operation)
+| order by TimeGenerated asc

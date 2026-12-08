@@ -1,0 +1,6 @@
+*.evtx
+*.log
+*.csv
+*.pcap
+.env
+*.env

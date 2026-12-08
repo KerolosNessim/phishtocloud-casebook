@@ -1,0 +1,22 @@
+// Stage 4: cloud actions per user and source address
+// LAB DATA ONLY: synthetic events generated for this casebook
+let CloudAudit = datatable(TimeGenerated:datetime, User:string, IPAddress:string, Operation:string, Target:string, Detail:string)
+[
+datetime(2026-11-10T08:17:30Z), "nadia.k@lab.example.com", "203.0.113.60", "New-InboxRule", "Mailbox nadia.k", "Forward to collector@mail.example.net and delete original",
+datetime(2026-11-10T08:22:00Z), "nadia.k@lab.example.com", "203.0.113.60", "FileDownloaded", "Finance/lab-report-01.xlsx", "SharePoint",
+datetime(2026-11-10T08:22:20Z), "nadia.k@lab.example.com", "203.0.113.60", "FileDownloaded", "Finance/lab-report-02.xlsx", "SharePoint",
+datetime(2026-11-10T08:22:40Z), "nadia.k@lab.example.com", "203.0.113.60", "FileDownloaded", "Finance/lab-report-03.xlsx", "SharePoint",
+datetime(2026-11-10T08:23:00Z), "nadia.k@lab.example.com", "203.0.113.60", "FileDownloaded", "Finance/lab-report-04.xlsx", "SharePoint",
+datetime(2026-11-10T08:23:20Z), "nadia.k@lab.example.com", "203.0.113.60", "FileDownloaded", "Finance/lab-report-05.xlsx", "SharePoint",
+datetime(2026-11-10T08:23:40Z), "nadia.k@lab.example.com", "203.0.113.60", "FileDownloaded", "Finance/lab-report-06.xlsx", "SharePoint",
+datetime(2026-11-10T08:24:00Z), "nadia.k@lab.example.com", "203.0.113.60", "FileDownloaded", "Finance/lab-report-07.xlsx", "SharePoint",
+datetime(2026-11-10T08:24:20Z), "nadia.k@lab.example.com", "203.0.113.60", "FileDownloaded", "Finance/lab-report-08.xlsx", "SharePoint",
+datetime(2026-11-10T08:24:40Z), "nadia.k@lab.example.com", "203.0.113.60", "FileDownloaded", "Finance/lab-report-09.xlsx", "SharePoint",
+datetime(2026-11-10T08:25:00Z), "nadia.k@lab.example.com", "203.0.113.60", "FileDownloaded", "Finance/lab-report-10.xlsx", "SharePoint",
+datetime(2026-11-10T08:25:20Z), "nadia.k@lab.example.com", "203.0.113.60", "FileDownloaded", "Finance/lab-report-11.xlsx", "SharePoint",
+datetime(2026-11-10T08:25:40Z), "nadia.k@lab.example.com", "203.0.113.60", "FileDownloaded", "Finance/lab-report-12.xlsx", "SharePoint",
+datetime(2026-11-10T10:00:00Z), "it.admin@lab.example.com", "10.10.1.5", "Add member to role", "helpdesk.tech@lab.example.com", "Helpdesk Administrator; change CHG-LAB-0042"
+];
+CloudAudit
+| summarize Count=count(), First=min(TimeGenerated), Last=max(TimeGenerated), Example=take_any(Detail) by User, IPAddress, Operation
+| order by First asc
